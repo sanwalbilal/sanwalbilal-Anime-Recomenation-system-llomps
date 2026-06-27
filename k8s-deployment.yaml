@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anifind-deployment
+  labels:
+    app: anifind
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: anifind
+  template:
+    metadata:
+      labels:
+        app: anifind
+    spec:
+      containers:
+        - name: anifind
+          image: anifind:latest
+          ports:
+            - containerPort: 8501
+          env:
+            - name: PYTHONUNBUFFERED
+              value: "1"
+            - name: STREAMLIT_SERVER_HEADLESS
+              value: "true"
+            - name: STREAMLIT_SERVER_ENABLE_CORS
+              value: "false"
+            - name: STREAMLIT_SERVER_PORT
+              value: "8501"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: anifind-service
+spec:
+  selector:
+    app: anifind
+  type: LoadBalancer
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8501
